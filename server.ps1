@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 if ($Host.UI.RawUI -and $Host.UI.RawUI.WindowTitle) {
-  $Host.UI.RawUI.WindowTitle = "Web Route Playre & Editor"
+  $Host.UI.RawUI.WindowTitle = "Web Route PLAYER & EDITOR"
 }
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -14,6 +14,7 @@ $ContentTypes = @{
   ".css" = "text/css; charset=utf-8"
   ".gpx" = "application/gpx+xml; charset=utf-8"
   ".html" = "text/html; charset=utf-8"
+  ".ico" = "image/x-icon"
   ".jpeg" = "image/jpeg"
   ".jpg" = "image/jpeg"
   ".js" = "text/javascript; charset=utf-8"
@@ -35,16 +36,23 @@ function Write-Response {
 
   $Header = "HTTP/1.1 $Status`r`nContent-Type: $ContentType`r`nContent-Length: $($Body.Length)`r`nCache-Control: no-store`r`nReferrer-Policy: strict-origin-when-cross-origin`r`nConnection: close`r`n`r`n"
   $HeaderBytes = [Text.Encoding]::ASCII.GetBytes($Header)
-  $Stream.Write($HeaderBytes, 0, $HeaderBytes.Length)
-  $Stream.Write($Body, 0, $Body.Length)
+
+  try {
+    $Stream.Write($HeaderBytes, 0, $HeaderBytes.Length)
+    $Stream.Write($Body, 0, $Body.Length)
+  } catch [System.IO.IOException] {
+    # Browserul poate închide conexiunea dacă pagina a fost reîncărcată rapid.
+    # Pentru serverul local este sigur să ignorăm acel răspuns întrerupt.
+  } catch [System.ObjectDisposedException] {
+  }
 }
 
 $Address = [System.Net.IPAddress]::Parse($HostName)
 $Listener = [System.Net.Sockets.TcpListener]::new($Address, $Port)
 $Listener.Start()
 
-Write-Host "Web Route Player & Editor ruleaza la http://$HostName`:$Port/"
-Write-Host "Apasa Ctrl+C pentru oprire."
+Write-Host "Web Route PLAYER & EDITOR ruleaza la http://$HostName`:$Port/"
+Write-Host "Apasa Ctrl+C pentru oprire, sau inchide fereastra."
 
 try {
   while ($true) {
