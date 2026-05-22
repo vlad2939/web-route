@@ -1,0 +1,9 @@
+{
+  "name": "web-route-storyteller",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicație web statică pentru trasee GPX/KML cu Leaflet.",
+  "scripts": {
+    "start": "powershell -NoProfile -ExecutionPolicy Bypass -File ./server.ps1"
+  }
+}

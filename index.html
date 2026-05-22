@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Route PLAYER & EDITOR</title>
+    <link rel="icon" href="app.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIINfQG8zGc3K4bki0Y5nF7v9M7w1oR5C2M="
+      crossorigin=""
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.7.3/maplibre-gl.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Controale traseu">
+        <header class="brand">
+          <img class="brand-logo" src="logo.svg" alt="" aria-hidden="true" />
+          <h1>
+            <span>Web Route</span>
+            <span>PLAYER &amp; EDITOR</span>
+          </h1>
+        </header>
+
+        <section class="panel">
+          <label for="projectTitle">Ruta</label>
+          <input id="projectTitle" type="text" placeholder="Numele traseului" />
+        </section>
+
+        <section class="panel import-panel">
+          <input id="routeFileInput" type="file" accept=".gpx,.kml" hidden />
+          <input id="projectFileInput" type="file" accept=".json" hidden />
+          <button id="loadProjectBtn" class="button" type="button">
+            <i class="fa-solid fa-folder-open"></i>
+            Încarcă Ruta
+          </button>
+        </section>
+
+        <section class="panel stats-panel">
+          <h2 id="statsTitle">Statistici - rută</h2>
+          <div class="stat-grid">
+            <div>
+              <span>Distanță</span>
+              <strong id="totalDistance">0 km</strong>
+            </div>
+            <div>
+              <span>Timp estimat</span>
+              <strong id="estimatedTime">0 h</strong>
+            </div>
+          </div>
+          <label for="averageSpeed">Viteză medie: <span id="speedValue">70</span> km/h</label>
+          <input id="averageSpeed" type="range" min="1" max="140" value="70" />
+        </section>
+
+        <section class="panel animation-panel">
+          <h2>Animație</h2>
+          <div class="control-row">
+            <button id="prevDayBtn" class="icon-button" type="button" title="Ziua precedentă">
+              <i class="fa-solid fa-backward-step"></i>
+            </button>
+            <button id="playBtn" class="icon-button" type="button" title="Pornește">
+              <i class="fa-solid fa-play"></i>
+            </button>
+            <button id="pauseBtn" class="icon-button" type="button" title="Pauză">
+              <i class="fa-solid fa-pause"></i>
+            </button>
+            <button id="stopBtn" class="icon-button" type="button" title="Oprește">
+              <i class="fa-solid fa-stop"></i>
+            </button>
+            <button id="restartRouteBtn" class="icon-button" type="button" title="Repornește ruta">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="nextDayBtn" class="icon-button" type="button" title="Ziua următoare">
+              <i class="fa-solid fa-forward-step"></i>
+            </button>
+          </div>
+          <label for="animationSpeed">Viteză animație: <span id="animationSpeedValue">100</span>x</label>
+          <input id="animationSpeed" type="range" min="1" max="150" value="100" />
+          <label for="progressTrack">Progres rută</label>
+          <div id="progressTrack" class="progress-wrap">
+            <div id="animationProgress" class="progress-bar"></div>
+          </div>
+          <button id="elevationToggleBtn" class="button elevation-toggle" type="button" disabled>
+            <i class="fa-solid fa-chart-area"></i>
+            Grafic altitudine
+          </button>
+          <div class="keyboard-hint" aria-label="Comenzi rapide tastatură">
+            <span><kbd>Space</kbd> Play/Pauză</span>
+            <span><kbd>G</kbd> Grafic</span>
+            <span><kbd>R</kbd> Toată ruta</span>
+          </div>
+        </section>
+
+        <section class="panel export-panel">
+          <button id="loadRouteBtn" class="button primary" type="button">
+            <i class="fa-solid fa-route"></i>
+            Încarcă GPX/KML
+          </button>
+          <button id="exportProjectBtn" class="button primary" type="button">
+            <i class="fa-solid fa-file-export"></i>
+            Descarcă Ruta (.json)
+          </button>
+        </section>
+
+        <footer class="footer">
+          <button id="readmeBtn" type="button">@ concept și realizare vlad39</button>
+        </footer>
+      </aside>
+
+      <section class="map-stage" aria-label="Hartă traseu">
+        <div id="map"></div>
+        <div id="elevationChartPanel" class="elevation-chart-panel" hidden>
+          <canvas id="elevationCanvas" aria-label="Grafic altitudine"></canvas>
+        </div>
+        <div id="mapHint" class="map-hint">
+          Încarcă un fișier GPX/KML sau o rută salvată pentru a începe.
+        </div>
+      </section>
+
+      <aside class="sidebar side-panel-right" aria-label="Liste traseu">
+        <section class="panel mode-panel">
+          <div class="mode-toggle" aria-label="Mod interacțiune">
+            <button id="playerModeBtn" type="button" data-mode="player">Player</button>
+            <button id="editorModeBtn" type="button" data-mode="editor">Editor</button>
+            <button id="themeToggleBtn" class="theme-toggle" type="button" title="Schimbă tema" aria-label="Schimbă tema">
+              <i class="fa-solid fa-moon"></i>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h2>Zile</h2>
+          </div>
+          <div id="daysList" class="day-list empty-list">Nu există traseu încă.</div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h2>Puncte de interes</h2>
+            <span id="waypointCount" class="badge">0</span>
+          </div>
+          <div id="waypointsList" class="waypoint-list empty-list">Adaugă puncte prin click pe hartă.</div>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="readmeDialog" class="readme-dialog">
+      <div class="dialog-header">
+        <h2>Documentație</h2>
+        <button id="closeReadmeBtn" class="icon-button" type="button" title="Închide">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <article id="readmeContent" class="readme-content"></article>
+    </dialog>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.7.3/maplibre-gl.min.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.1/leaflet-maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@tmcw/togeojson@7.1.2/dist/togeojson.umd.js"></script>
+    <script src="animation.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
+
